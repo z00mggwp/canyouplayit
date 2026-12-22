@@ -12,7 +12,7 @@ MuseScore {
     version: "0.1.0"
     pluginType: "dialog"
     requiresScore: true
-    width: 560
+    width: 600
     height: 520
 
     readonly property color paper: "#fbf8f1"
@@ -151,11 +151,11 @@ MuseScore {
                 Layout.topMargin: 14
                 spacing: 10
 
-                Text { text: "Hands reach"; color: plugin.ink; font.pixelSize: 14 }
+                Text { text: "Hands reach a"; color: plugin.ink; font.pixelSize: 14 }
                 Row {
                     spacing: -1
                     Repeater {
-                        model: ["an octave", "a ninth", "a tenth"]
+                        model: ["octave", "ninth", "tenth"]
                         PlainButton {
                             text: modelData
                             strong: plugin.reach === index
@@ -165,7 +165,7 @@ MuseScore {
                 }
                 Item { Layout.fillWidth: true }
                 PlainButton {
-                    text: plugin.coloured ? "Take the red away" : "Mark in red"
+                    text: plugin.coloured ? "Remove the red" : "Mark in red"
                     enabled: plugin.findings.length > 0
                     onClicked: plugin.paint(!plugin.coloured)
                 }

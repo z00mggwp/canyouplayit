@@ -29,7 +29,7 @@ Tested in MuseScore 3.6. It is written for MuseScore 4 as well, but **not tried 
 
 ## Use
 
-Click a line to select its notes in the score. **Mark in red** colours all of them, and one more click makes them black again.
+Click a line to select its notes in the score. **Mark in red** colours all of them, and **Remove the red** makes them black again.
 
 ## Good to know
 

@@ -34,11 +34,11 @@ import -window root dist/window.png
 xdotool search --onlyvisible --name "." getwindowname %@ | sort -u
 P=$(xdotool search --onlyvisible --name "Can You Play|canyouplayit|Plugin" | tail -1)
 if [ -n "$P" ]; then
-  xdotool windowmove "$P" 850 150; sleep 1; eval "$(xdotool getwindowgeometry --shell "$P")"; echo "plugin at $X $Y $WIDTH $HEIGHT"
+  xdotool windowmove "$P" 830 150; sleep 1; eval "$(xdotool getwindowgeometry --shell "$P")"; echo "plugin at $X $Y $WIDTH $HEIGHT"
   # The frame of the window counts twice in the answer of xdotool
   Y=$((Y - 20)); click() { xdotool mousemove $((X + $1)) $((Y + $2)) click 1; sleep 2; import -window root "dist/$3.png"; }
   click 200 170 chosen
-  click $((WIDTH - 165)) $((HEIGHT - 37)) red
+  click $((WIDTH - 160)) $((HEIGHT - 37)) red
   click 280 $((HEIGHT - 37)) tenth
 fi
 exit 0
