@@ -13,7 +13,7 @@ MuseScore {
     pluginType: "dialog"
     requiresScore: true
     width: 560
-    height: 600
+    height: 520
 
     readonly property color paper: "#fbf8f1"
     readonly property color ink: "#1f2530"
@@ -24,6 +24,7 @@ MuseScore {
 
     property var findings: []
     property int chosen: -1
+    property int reach: 1
     property bool coloured: false
 
     Component.onCompleted: {
@@ -39,7 +40,12 @@ MuseScore {
         if (!curScore) return
         var parts = Reader.read(curScore, { Element: Element, Segment: Segment, NoteHeadGroup: NoteHeadGroup, division: division })
         chosen = -1
-        findings = Rules.checkAll(parts, { reach: reaches[reach.currentIndex] })
+        findings = Rules.checkAll(parts, { reach: reaches[reach] })
+    }
+
+    function again() {
+        if (coloured) paint(false)
+        look()
     }
 
     function show(i) {
@@ -76,7 +82,7 @@ MuseScore {
             }
 
             Text {
-                text: plugin.findings.length === 0 ? "Nothing is too wide, too much at once or without a breath. Whether it is easy is another question." : "Click one to select its notes in the score."
+                text: plugin.findings.length === 0 ? "Nothing is too wide, too much at once or without a breath. Whether it is easy is another question." : "The number is the measure. Click a line to select its notes."
                 color: plugin.quiet
                 font.pixelSize: 14
                 Layout.fillWidth: true
@@ -146,19 +152,24 @@ MuseScore {
                 spacing: 10
 
                 Text { text: "Hands reach"; color: plugin.ink; font.pixelSize: 14 }
-                ComboBox {
-                    id: reach
-                    model: ["an octave", "a ninth", "a tenth"]
-                    currentIndex: 1
-                    onActivated: { if (plugin.coloured) plugin.paint(false); plugin.look() }
+                Row {
+                    spacing: -1
+                    Repeater {
+                        model: ["an octave", "a ninth", "a tenth"]
+                        PlainButton {
+                            text: modelData
+                            strong: plugin.reach === index
+                            onClicked: { plugin.reach = index; plugin.again() }
+                        }
+                    }
                 }
                 Item { Layout.fillWidth: true }
-                Button {
+                PlainButton {
                     text: plugin.coloured ? "Take the red away" : "Mark in red"
                     enabled: plugin.findings.length > 0
                     onClicked: plugin.paint(!plugin.coloured)
                 }
-                Button { text: "Check again"; onClicked: { if (plugin.coloured) plugin.paint(false); plugin.look() } }
+                PlainButton { text: "Check again"; onClicked: plugin.again() }
             }
         }
     }
