@@ -1,3 +1,6 @@
 PART Oboe | wind.reed.oboe | wind | 1
 PART Violin | strings.violin | violin | 19
-PART Piano | keyboard.piano | keys | 65
+PART Piano | keyboard.piano | keys | 63
+FOUND 1 | Oboe | B4 is held for 32 seconds |
+FOUND 1 | Violin | G3 B3 are all on the lowest string |
+FOUND 2 | Piano | C2 C4 C6 is too wide for two hands | again in measure 9
