@@ -13,16 +13,23 @@ cat > "$D/plugins.xml" <<X
 <?xml version="1.0" encoding="UTF-8"?>
 <museScore version="3.01"><Plugin><path>$P/canyouplayit/canyouplayit.qml</path><load>1</load><SC><key>F9</key></SC></Plugin></museScore>
 X
-cat > "$HOME/.config/MuseScore/MuseScore3.ini" <<X
-[General]
-ui\\application\\startup\\firstStart=false
-ui\\application\\startup\\showStartCenter=false
-ui\\application\\startup\\showTours=false
-ui\\application\\startup\\showSplashScreen=false
-application\\welcome\\showTours=false
-X
+openbox &
 "$M" "$PWD/tests/example.musicxml" > dist/window.txt 2>&1 &
-openbox & sleep 25; import -window root dist/start.png
-xdotool key Escape; sleep 1; xdotool key F9; sleep 6; import -window root dist/window.png
-xdotool search --name "" getwindowname %@ 2>/dev/null | sort -u | grep . | head -20
+# The first start asks about statistics and has a wizard
+for i in $(seq 30); do
+  sleep 2
+  W=$(xdotool search --onlyvisible --name "." getwindowname %@ 2>/dev/null | sort -u | tr '\n' ';'); echo "$i: $W"
+  case "$W" in *Wizard*) xdotool search --name "Wizard" windowactivate --sync key Escape; continue;; esac
+  case "$W" in *xample*|*"Three Hands"*) [ $i -gt 8 ] && break;; esac
+  [ $i -eq 5 ] && xdotool key Escape
+done
+import -window root dist/start.png
+MAIN=$(xdotool search --onlyvisible --name "MuseScore 3" | head -1); [ -n "$MAIN" ] && xdotool windowactivate --sync "$MAIN"
+xdotool key F9; sleep 5; import -window root dist/window.png
+P=$(xdotool search --onlyvisible --name "Can You Play|canyouplayit|Plugin" | tail -1)
+if [ -n "$P" ]; then
+  xdotool windowmove "$P" 850 150; sleep 1; eval "$(xdotool getwindowgeometry --shell "$P")"; echo "plugin at $X $Y $WIDTH $HEIGHT"
+  xdotool mousemove $((X + 200)) $((Y + 130)) click 1; sleep 2; import -window root dist/chosen.png
+  xdotool mousemove $((X + WIDTH - 190)) $((Y + HEIGHT - 38)) click 1; sleep 2; import -window root dist/red.png
+fi
 exit 0
