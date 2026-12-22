@@ -1,0 +1,39 @@
+name: CI
+on:
+  push: { branches: [main], tags: ["v*"] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/
+      - run: python3 -m zipfile -c canyouplayit.zip canyouplayit
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: canyouplayit.zip }
+  musescore:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends xvfb openbox xdotool imagemagick libgl1 libegl1 libjack0 libasound2 libnss3 libxcomposite1 libxcursor1 libxi6 libxtst6 libxrandr2 libpulse0 libportaudio2 >/dev/null
+      - run: |
+          curl -sSfL -o m.AppImage https://github.com/musescore/MuseScore/releases/download/v3.6.2/MuseScore-3.6.2.548021370-x86_64.AppImage
+          chmod +x m.AppImage && ./m.AppImage --appimage-extract >/dev/null
+      - run: xvfb-run -a -s "-screen 0 1440x900x24" bash tests/musescore.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: picture, path: dist }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, musescore]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd dist && sha256sum *.zip > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" * --title "$GITHUB_REF_NAME" --notes "$(awk '/^## /{n++} n==1 && !/^## /' ../CHANGELOG.md)"

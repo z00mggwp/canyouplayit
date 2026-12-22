@@ -1,0 +1,3 @@
+PART Oboe | wind.reed.oboe | wind | 1
+PART Violin | strings.violin | violin | 19
+PART Piano | keyboard.piano | keys | 65
