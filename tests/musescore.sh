@@ -11,7 +11,7 @@ D=$HOME/.local/share/MuseScore/MuseScore3; P=$HOME/Documents/MuseScore3/Plugins
 mkdir -p "$D" "$P" "$HOME/.config/MuseScore"; cp -r canyouplayit "$P/"
 cat > "$D/plugins.xml" <<X
 <?xml version="1.0" encoding="UTF-8"?>
-<museScore version="3.01"><Plugin><path>$P/canyouplayit/canyouplayit.qml</path><load>1</load><SC><key>F9</key></SC></Plugin></museScore>
+<museScore version="3.01"><Plugin><path>$P/canyouplayit/canyouplayit.qml</path><load>1</load><SC><key>Ctrl+Shift+F8</key></SC></Plugin></museScore>
 X
 openbox &
 "$M" "$PWD/tests/example.musicxml" > dist/window.txt 2>&1 &
@@ -25,7 +25,13 @@ for i in $(seq 30); do
 done
 import -window root dist/start.png
 MAIN=$(xdotool search --onlyvisible --name "MuseScore 3" | head -1); [ -n "$MAIN" ] && xdotool windowactivate --sync "$MAIN"
-xdotool key F9; sleep 5; import -window root dist/window.png
+xdotool key ctrl+shift+F8; sleep 5
+if ! xdotool search --onlyvisible --name "Can You Play|canyouplayit|Plugin" >/dev/null; then
+  find "$HOME" -name plugins.xml -printf '%p %s\n'; find "$HOME" -name plugins.xml -exec grep -A4 canyou {} + | head
+  xdotool key alt+p; sleep 2; import -window root dist/menu.png; xdotool key Up; xdotool key Return; sleep 5
+fi
+import -window root dist/window.png
+xdotool search --onlyvisible --name "." getwindowname %@ | sort -u
 P=$(xdotool search --onlyvisible --name "Can You Play|canyouplayit|Plugin" | tail -1)
 if [ -n "$P" ]; then
   xdotool windowmove "$P" 850 150; sleep 1; eval "$(xdotool getwindowgeometry --shell "$P")"; echo "plugin at $X $Y $WIDTH $HEIGHT"
