@@ -1,3 +1,5 @@
+> **Note:** This project is no longer actively developed. The code and releases stay available.
+
 # Can You Play It
 
 **A computer plays everything that you write. A human has two hands and one pair of lungs.**
